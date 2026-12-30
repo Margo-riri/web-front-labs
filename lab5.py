@@ -122,3 +122,23 @@ def create_article():
         db_close(conn, cur)
 
     return redirect('/lab5')
+
+@lab5.route('/lab5/list')
+def articles():
+    if 'user_id' not in session:
+        return redirect('/lab5/login')
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute(
+            "SELECT id, title, article_text FROM articles "
+            "WHERE user_id = %s ORDER BY id;",
+            (session['user_id'],)
+        )
+        articles = cur.fetchall()
+    finally:
+        db_close(conn, cur)
+
+    return render_template('lab5/articles.html',
+                           articles=articles)

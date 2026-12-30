@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 5{% endblock %}
+
+{% block main %}
+    <h1>Список статей</h1>
+
+    {% if articles %}
+        {% for article in articles %}
+            <div style="border: 1px solid #ccc;
+                        padding: 15px;
+                        margin-bottom: 15px;
+                        border-radius: 8px;">
+
+                <h2>{{ article[1] }}</h2>
+                <p>{{ article[2] }}</p>
+
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>У вас пока нет статей.</p>
+    {% endif %}
+
+    <div style="margin-top: 20px;">
+        <a href="/lab5/create">Создать статью</a>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <a href="/lab5">← Назад к лабораторной 5</a>
+    </div>
+{% endblock %}
