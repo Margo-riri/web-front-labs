@@ -5,6 +5,20 @@
 {% block main %}
     <h1>Создание статьи</h1>
 
+    <div style="margin-top: 15px;">
+    <label>
+        <input type="checkbox" name="is_favorite">
+        Добавить в избранное
+    </label>
+</div>
+
+<div style="margin-top: 15px;">
+    <label>
+        <input type="checkbox" name="is_public">
+        Сделать статью публичной
+    </label>
+</div>
+
     <form method="post">
         <div>
             <label>Название статьи:</label><br>

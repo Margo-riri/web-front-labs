@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 5{% endblock %}
+
+{% block main %}
+    <h1>Изменение данных пользователя</h1>
+
+    <form method="post">
+        <div>
+            <label>
+                Имя:
+                <input type="text" name="name"
+                       value="{{ name }}" maxlength="100">
+            </label>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <label>
+                Текущий пароль:
+                <input type="password" name="current" required>
+            </label>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <label>
+                Новый пароль:
+                <input type="password" name="password">
+            </label>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <label>
+                Подтверждение пароля:
+                <input type="password" name="confirm">
+            </label>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <button type="submit">Сохранить изменения</button>
+        </div>
+    </form>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    {% if message %}
+        <p style="color: green;">{{ message }}</p>
+    {% endif %}
+
+    <div style="margin-top: 20px;">
+        <a href="/lab5">← Назад к лабораторной 5</a>
+    </div>
+{% endblock %}

@@ -28,10 +28,11 @@ def register():
     if request.method == 'GET':
         return render_template('lab5/register.html')
     
+    name = request.form.get('name', '').strip()
     login = request.form.get('login')
     password = request.form.get('password')
 
-    if not login or not password:
+    if not name or not login or not password:
         return render_template('lab5/register.html', error='Заполните все поля')
 
     conn, cur = db_connect()
@@ -47,8 +48,8 @@ def register():
     password_hash = generate_password_hash(password)
 
     cur.execute(
-        "INSERT INTO users (login, password) VALUES (%s, %s);",
-        (login, password_hash)
+        "INSERT INTO users (name, login, password) VALUES (%s, %s, %s);",
+        (name, login, password_hash)
     )
 
     conn.commit()
@@ -98,7 +99,9 @@ def create_article():
 
     title = request.form.get('title', '').strip()
     article_text = request.form.get('article_text', '').strip()
-
+    is_favorite = 'is_favorite' in request.form
+    is_public = 'is_public' in request.form
+    
     if not title or not article_text:
         return render_template(
             'lab5/create_article.html',
@@ -117,8 +120,9 @@ def create_article():
         cur.execute(
             "INSERT INTO articles "
             "(user_id, title, article_text, is_favorite, is_public, likes) "
-            "VALUES (%s, %s, %s, FALSE, FALSE, 0);",
-            (session['user_id'], title, article_text)
+            "VALUES (%s, %s, %s, %s, %s, 0);",
+            (session['user_id'], title, article_text,
+            is_favorite, is_public)
         )
         conn.commit()
     finally:
@@ -173,6 +177,8 @@ def edit_article(article_id):
         if request.method == 'POST':
             title = request.form.get('title', '').strip()
             article_text = request.form.get('article_text', '').strip()
+            is_favorite = 'is_favorite' in request.form
+            is_public = 'is_public' in request.form
 
             if not title or not article_text or len(title) > 50:
                 return render_template(
@@ -213,3 +219,91 @@ def delete_article(article_id):
         db_close(conn, cur)
 
     return redirect('/lab5/list')
+
+@lab5.route('/lab5/users')
+def users():
+    if 'user_id' not in session:
+        return redirect('/lab5/login')
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute("SELECT login, name FROM users ORDER BY id;")
+        users = cur.fetchall()
+    finally:
+        db_close(conn, cur)
+
+    return render_template('lab5/users.html', users=users)
+
+@lab5.route('/lab5/profile', methods=['GET', 'POST'])
+def profile():
+    if 'user_id' not in session:
+        return redirect('/lab5/login')
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute(
+            "SELECT name, password FROM users WHERE id = %s;",
+            (session['user_id'],)
+        )
+        user = cur.fetchone()
+
+        if not user:
+            return redirect('/lab5/login')
+
+        if request.method == 'POST':
+            name = request.form.get('name', '').strip()
+            current = request.form.get('current', '')
+            password = request.form.get('password', '')
+            confirm = request.form.get('confirm', '')
+
+            if not name or len(name) > 100:
+                return render_template(
+                    'lab5/profile.html',
+                    name=name,
+                    error='Введите имя длиной до 100 символов'
+                )
+
+            if not check_password_hash(user[1], current):
+                return render_template(
+                    'lab5/profile.html',
+                    name=name,
+                    error='Неверный текущий пароль'
+                )
+
+            if password != confirm:
+                return render_template(
+                    'lab5/profile.html',
+                    name=name,
+                    error='Пароли не совпадают'
+                )
+
+            if password:
+                password_hash = generate_password_hash(password)
+
+                cur.execute(
+                    "UPDATE users SET name = %s, password = %s "
+                    "WHERE id = %s;",
+                    (name, password_hash, session['user_id'])
+                )
+            else:
+                cur.execute(
+                    "UPDATE users SET name = %s WHERE id = %s;",
+                    (name, session['user_id'])
+                )
+
+            conn.commit()
+
+            return render_template(
+                'lab5/profile.html',
+                name=name,
+                message='Данные успешно изменены'
+            )
+
+        return render_template(
+            'lab5/profile.html',
+            name=user[0] or ''
+        )
+    finally:
+        db_close(conn, cur)

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 5{% endblock %}
+
+{% block main %}
+    <h1>Список пользователей</h1>
+
+    <table style="border-collapse: collapse; width: 400px;">
+        <tr style="background-color: #205c36; color: white;">
+            <th style="padding: 10px;">Логин</th>
+            <th style="padding: 10px;">Имя</th>
+        </tr>
+
+        {% for user in users %}
+        <tr>
+            <td style="border: 1px solid #ccc; padding: 10px;">
+                {{ user[0] }}
+            </td>
+            <td style="border: 1px solid #ccc; padding: 10px;">
+                {{ user[1] or 'Не указано' }}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div style="margin-top: 20px;">
+        <a href="/lab5">← Назад к лабораторной 5</a>
+    </div>
+{% endblock %}
