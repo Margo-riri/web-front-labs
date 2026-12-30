@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 5{% endblock %}
+
+{% block main %}
+    <h1>Создание статьи</h1>
+
+    <form method="post">
+        <div>
+            <label>Название статьи:</label><br>
+            <input type="text" name="title"
+                   maxlength="50" style="width: 350px;">
+        </div>
+
+        <div style="margin-top: 15px;">
+            <label>Текст статьи:</label><br>
+            <textarea name="article_text"
+                      rows="10" cols="50"></textarea>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <button type="submit">Создать статью</button>
+        </div>
+    </form>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    <div style="margin-top: 20px;">
+        <a href="/lab5">← Назад к лабораторной 5</a>
+    </div>
+{% endblock %}

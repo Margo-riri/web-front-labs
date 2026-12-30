@@ -84,3 +84,41 @@ def login():
     session['user_id'] = user[0]
 
     return render_template('lab5/success_login.html', login=login)
+
+@lab5.route('/lab5/create', methods=['GET', 'POST'])
+def create_article():
+    if 'user_id' not in session:
+        return redirect('/lab5/login')
+
+    if request.method == 'GET':
+        return render_template('lab5/create_article.html')
+
+    title = request.form.get('title', '').strip()
+    article_text = request.form.get('article_text', '').strip()
+
+    if not title or not article_text:
+        return render_template(
+            'lab5/create_article.html',
+            error='Заполните все поля'
+        )
+
+    if len(title) > 50:
+        return render_template(
+            'lab5/create_article.html',
+            error='Название не должно превышать 50 символов'
+        )
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute(
+            "INSERT INTO articles "
+            "(user_id, title, article_text, is_favorite, is_public, likes) "
+            "VALUES (%s, %s, %s, FALSE, FALSE, 0);",
+            (session['user_id'], title, article_text)
+        )
+        conn.commit()
+    finally:
+        db_close(conn, cur)
+
+    return redirect('/lab5')
