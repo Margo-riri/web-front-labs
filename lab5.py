@@ -2,6 +2,20 @@ from flask import Blueprint, render_template, request, redirect, session
 import psycopg2
 import os
 lab5 = Blueprint('lab5', __name__)
+def db_connect():
+    conn = psycopg2.connect(
+        host='127.0.0.1',
+        database='razmachnina_mm_knowledge_base',
+        user='razmachnina_mm_knowledge_base',
+        password=os.getenv('DB_PASSWORD')
+    )
+    cur = conn.cursor()
+    return conn, cur
+
+
+def db_close(conn, cur):
+    cur.close()
+    conn.close()
 
 @lab5.route('/lab5')
 def lab():
@@ -18,25 +32,17 @@ def register():
 
     if not login or not password:
         return render_template('lab5/register.html', error='Заполните все поля')
-    
-    conn = psycopg2.connect(
-        host='127.0.0.1',
-        database='razmachnina_mm_knowledge_base',
-        user='razmachnina_mm_knowledge_base',
-        password=os.getenv('DB_PASSWORD')
-    )
-    cur = conn.cursor()
+
+    conn, cur = db_connect()
 
     cur.execute(f"SELECT login FROM users WHERE login='{login}';")
     if cur.fetchone():
-        cur.close()
-        conn.close()
+        db_close(conn, cur)
         return render_template('lab5/register.html', error="Такой пользователь уже существует")
     
     cur.execute(f"INSERT INTO users (login, password) VALUES ('{login}', '{password}');")
     conn.commit()
-    cur.close()
-    conn.close()
+    db_close(conn, cur)
     return render_template('lab5/success.html', login=login)
 
 @lab5.route('/lab5/login', methods=['GET', 'POST'])
@@ -51,20 +57,13 @@ def login():
         return render_template('lab5/login.html',
                                error='Заполните все поля')
 
-    conn = psycopg2.connect(
-        host='127.0.0.1',
-        database='razmachnina_mm_knowledge_base',
-        user='razmachnina_mm_knowledge_base',
-        password=os.getenv('DB_PASSWORD')
-    )
-    cur = conn.cursor()
+    conn, cur = db_connect()
 
     cur.execute("SELECT id, login, password FROM users WHERE login=%s;",
                 (login,))
     user = cur.fetchone()
 
-    cur.close()
-    conn.close()
+    db_close(conn, cur)
 
     if not user:
         return render_template('lab5/login.html',
