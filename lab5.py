@@ -145,3 +145,71 @@ def articles():
 
     return render_template('lab5/articles.html',
                            articles=articles)
+
+@lab5.route('/lab5/logout', methods=['POST'])
+def logout():
+    session.pop('login', None)
+    session.pop('user_id', None)
+    return redirect('/lab5')
+
+@lab5.route('/lab5/edit/<int:article_id>', methods=['GET', 'POST'])
+def edit_article(article_id):
+    if 'user_id' not in session:
+        return redirect('/lab5/login')
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute(
+            "SELECT title, article_text FROM articles "
+            "WHERE id = %s AND user_id = %s;",
+            (article_id, session['user_id'])
+        )
+        article = cur.fetchone()
+
+        if not article:
+            return 'Статья не найдена', 404
+
+        if request.method == 'POST':
+            title = request.form.get('title', '').strip()
+            article_text = request.form.get('article_text', '').strip()
+
+            if not title or not article_text or len(title) > 50:
+                return render_template(
+                    'lab5/edit_article.html',
+                    article=(title, article_text),
+                    error='Заполните все поля. Название — до 50 символов.'
+                )
+
+            cur.execute(
+                "UPDATE articles SET title = %s, article_text = %s "
+                "WHERE id = %s AND user_id = %s;",
+                (title, article_text, article_id, session['user_id'])
+            )
+            conn.commit()
+            return redirect('/lab5/list')
+
+        return render_template(
+            'lab5/edit_article.html',
+            article=article
+        )
+    finally:
+        db_close(conn, cur)
+
+@lab5.route('/lab5/delete/<int:article_id>', methods=['POST'])
+def delete_article(article_id):
+    if 'user_id' not in session:
+        return redirect('/lab5/login')
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute(
+            "DELETE FROM articles WHERE id = %s AND user_id = %s;",
+            (article_id, session['user_id'])
+        )
+        conn.commit()
+    finally:
+        db_close(conn, cur)
+
+    return redirect('/lab5/list')

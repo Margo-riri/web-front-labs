@@ -14,9 +14,21 @@
             <li><a href="/lab5/create">Создать статью</a></li>
         </ul>
         
-        <div style="margin-left: auto; margin-top: auto;">
-            <span class="username">{{ login or "anon" }}</span>
-        </div>
+<div style="margin-left: auto; margin-top: auto;">
+    <span class="username">{{ login or "anon" }}</span>
+
+    {% if session.get('user_id') %}
+        <form action="/lab5/logout" method="post"
+              style="display: inline;">
+            <button type="submit"
+                    style="padding: 8px 16px;
+                           cursor: pointer;">
+                Выйти
+            </button>
+        </form>
+    {% endif %}
+</div>
+
     </div>
 
     <style>
