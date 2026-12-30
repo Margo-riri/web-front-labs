@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, session
 import psycopg2
 import os
+from werkzeug.security import generate_password_hash, check_password_hash
 lab5 = Blueprint('lab5', __name__)
 def db_connect():
     conn = psycopg2.connect(
@@ -40,7 +41,13 @@ def register():
         db_close(conn, cur)
         return render_template('lab5/register.html', error="Такой пользователь уже существует")
     
-    cur.execute(f"INSERT INTO users (login, password) VALUES ('{login}', '{password}');")
+    password_hash = generate_password_hash(password)
+
+    cur.execute(
+        "INSERT INTO users (login, password) VALUES (%s, %s);",
+        (login, password_hash)
+    )
+
     conn.commit()
     db_close(conn, cur)
     return render_template('lab5/success.html', login=login)
@@ -69,7 +76,7 @@ def login():
         return render_template('lab5/login.html',
                                error='Пользователь не найден')
 
-    if user[2] != password:
+    if not check_password_hash(user[2], password):
         return render_template('lab5/login.html',
                                error='Неверный пароль')
 
